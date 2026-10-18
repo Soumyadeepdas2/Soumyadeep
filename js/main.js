@@ -81,35 +81,6 @@
     }
   });
 
-  /* ── Bleed wordmark: the name rises out of the page edge ──
-     studio-namma's footer trick (studionamma.com) without their 60 KB
-     library: the closing wordmark is welded to the scroll. Flat as a
-     sliver at the page edge until the end arrives, then it unsquashes
-     to full height as the last of the page scrolls in — scrubbed
-     both ways (scroll back up and it flattens again). Runs for
-     everyone - the word only moves when the visitor moves the
-     scroll, so it is not autonomous motion; the printed page still
-     gets the full static word (print CSS).
-     The NAMMA trick, no libraries: while the reveal runs, the
-     word's baseline is pinned near the bottom edge of the SCREEN -
-     not the page - so the whole growth plays out on screen instead
-     of below the fold. At full scroll the pinned spot equals the
-     word's natural resting spot, so there is no jump at either
-     end of the reveal. */
-  const bleedEl   = document.querySelector('.bleed');
-  const bleedWord = bleedEl && bleedEl.querySelector('span');
-  function scrubBleed() {
-    if (!bleedWord) return;
-    const r = bleedEl.getBoundingClientRect();
-    // 0 the moment the wordmark's box enters the viewport, 1 at full scroll
-    const p = Math.min(1, Math.max(0, (innerHeight - r.top) / r.height));
-    const s = 0.04 + 0.96 * p;          // sliver → full height
-    // pin: lift the word by how far the page's end still is below
-    // the screen (capped at one bleed height, 0 once you arrive)
-    const lift = Math.min(Math.max(r.bottom - innerHeight, 0), r.height);
-    bleedWord.style.transform = 'translateX(-50%) translateY(' + (-lift).toFixed(1) + 'px) scaleY(' + s.toFixed(4) + ')';
-  }
-
   /* ── Masthead backdrop on scroll ───────────────────────── */
   const mast = document.querySelector('.masthead');
   let ticking = false;
@@ -132,12 +103,10 @@
         : scrollY > innerHeight * 0.7;
       document.getElementById('cat')?.classList.toggle('ready', underway);
       document.getElementById('rise')?.classList.toggle('is-on', underway);
-      scrubBleed();
       ticking = false;
     });
   };
   addEventListener('scroll', onScroll, { passive: true });
-  scrubBleed();                        // start flat when the end is off-screen
 
   /* ── Scrollspy ───────────────────────────────────────────
      Position-based rather than IntersectionObserver: a section is
@@ -224,7 +193,7 @@
 
   measureSpy();
   syncFills();
-  addEventListener('resize', () => requestAnimationFrame(() => { measureSpy(); syncFills(); scrubBleed(); }), { passive: true });
+  addEventListener('resize', () => requestAnimationFrame(() => { measureSpy(); syncFills(); }), { passive: true });
   document.fonts?.ready?.then(() => { measureSpy(); syncFills(); });
 
   /* ── Hero: what I do, typed and cycled ─────────────────── */
